@@ -27,7 +27,9 @@ public class AuthService {
 				user.setTraineeId(generateNextTraineeId());
 			}
 		} else {
-			user.setTraineeId(null);
+			if (user.getTraineeId() == null || user.getTraineeId().isBlank()) {
+				user.setTraineeId(generateNextManagerId());
+			}
 		}
 
 		userRepository.save(user);
@@ -38,16 +40,23 @@ public class AuthService {
 
 	private String generateNextTraineeId() {
 		User latest = userRepository.findLatestTrainee();
-
 		if (latest == null || latest.getTraineeId() == null) {
 			return "TRN001";
 		}
-
 		String lastId = latest.getTraineeId().replace("TRN", "");
 		int nextNum = Integer.parseInt(lastId) + 1;
-
 		return String.format("TRN%03d", nextNum);
 	}
+	private String generateNextManagerId() {
+		User latest = userRepository.findLatestManager();
+		if (latest == null || latest.getTraineeId() == null) {
+			return "MGR001";
+		}
+		String lastId = latest.getTraineeId().replace("MGR", "");
+		int nextNum = Integer.parseInt(lastId) + 1;
+		return String.format("MGR%03d", nextNum);
+	}
+	
 	
 	public Object login(String email, String password, String traineeId, String role) {
 		User user = userRepository.findByEmail(email);
